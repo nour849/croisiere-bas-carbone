@@ -1,0 +1,2 @@
+imo,year,fuel_total_t,co2_total_t,co2_eu_eu_t,co2_from_eu_t,co2_to_eu_t,co2_berth_t,co2_ets_t,co2eq_total_t,time_at_sea_h,distance_nm,fuel_per_nm_kg,co2_per_pax_nm_g,source,url,date_consultation
+9745378,2025,19953.22,62739.68656,41182.47924,5170.00526,3203.3687,13183.83336,56920.67805,63719.38737,3007.8,39548,504.53,378.01,THETIS-MRV (EMSA) – rapport 2025 vérifié par Bureau Veritas ; distance calculée = carburant total / consommation par mille,https://mrv.emsa.europa.eu/#public/emission-report,2026-12-08

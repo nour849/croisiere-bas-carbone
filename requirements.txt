@@ -1,0 +1,7 @@
+streamlit>=1.40
+plotly>=5.24
+pandas
+numpy
+pulp==2.9.0
+highspy
+neo4j

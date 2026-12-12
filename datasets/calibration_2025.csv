@@ -1,0 +1,14 @@
+param,value,unit,method,note
+berth_h_week,64,h/semaine,donnée,"Escales de la boucle 2025 : Civitavecchia 12, Palma 12, Barcelone 9, Cannes 10, Gênes 10, La Spezia 11"
+sea_h_week,104,h/semaine,donnée,168 h - temps à quai
+loop_nm_week,1203.2,milles/semaine,calcul searoute,6 trajets de la boucle
+transat_nm,2584.8,milles,calcul searoute,Maceió - Las Palmas (une traversée)
+transat_speed_kn,17.2,nœuds,hypothèse,"Vitesse AIS observée en traversée (CruiseMapper, novembre 2026)"
+weeks_equiv,26.03,semaines,calcul,"(temps en mer MRV - 2 traversées) / heures de mer par semaine ; 26 semaines à partir du 7 mai 2025 mènent au 5 novembre 2025, cohérent avec la reprise au Brésil le 29 novembre"
+berth_h_2025,1666,h,calcul,Heures à quai dans les ports de l'UE en 2025 (non publiées par MRV)
+fuel_berth_t,4193,t,calcul,"CO2 à quai / 3,144"
+fuel_sea_t,15762,t,calcul,"(CO2 total - CO2 à quai) / 3,144"
+dist_est_nm,36489,milles,contrôle,Distance reconstituée ; MRV publie 39548 milles (écart -7.7 %)
+a_t_per_h,2.517,t/h,calibré,"Consommation hors propulsion (hôtel), supposée identique à quai et en mer"
+b_t_per_h_kn3,1.1629e-03,t/h/nœud³,calibré,Propulsion = b·v³ ; valable environ de 12 à 18 nœuds (voir contrôle de puissance)
+v_star_kn,10.27,nœuds,calcul,"Vitesse qui minimise le carburant par mille, (a/2b)^(1/3)"
