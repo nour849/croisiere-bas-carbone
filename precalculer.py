@@ -1,10 +1,4 @@
-"""
-Précalcule les résultats affichés par le tableau de bord (et les figures du poster) :
-  resultats/resultats_scenarios.csv   S0 à S3 à temps à quai égal à S0
-  resultats/front_epsilon.csv         courbes ε (S1, S2, S3), ε = 40 ... 70 h
-  resultats/balayage_prix_carbone.csv règles S1, prix du carbone de 80 à 300 €/t
-Lancer :  python precalculer.py      (quelques minutes ; HiGHS)
-"""
+
 from pathlib import Path
 import pandas as pd
 import modele_croisiere as mc
@@ -14,7 +8,6 @@ RES.mkdir(exist_ok=True)
 
 
 def ligne(r):
-    """Une ligne de tableau à partir d'un résultat de mc.resoudre / mc.evaluer_s0."""
     if r["status"] != "Optimal":
         return dict(status=r["status"], scen=r["scen"], eua=r["eua"])
     return dict(status="Optimal", scen=r["scen"], eua=r["eua"],

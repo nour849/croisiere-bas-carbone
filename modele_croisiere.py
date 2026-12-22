@@ -92,9 +92,15 @@ def evaluer_s0(scen="S0"):
 
 
 # ---------------------------------------------------------------- PLNE
-def resoudre(scen="S1", eps=None, N=5, eua=None, imposer=(), interdire=(), tl=300, msg=False, solveur="highs", ports=None):
-    """min f1 sous f2 = temps à quai ≥ eps. scen = S1, S2 (carbone cher) ou S3 (2030, branchement à quai)."""
+def resoudre(scen="S1", eps=None, N=5, eua=None, imposer=(), interdire=(), tl=300, msg=False, solveur="highs", ports=None,
+             quai_max=None, ordre=None, arcs_interdits=(), attrait=None, score_min=None):
+    """min f1 sous f2 = temps à quai ≥ eps. scen = S1, S2 (carbone cher) ou S3 (2030, branchement à quai).
+    ordre : escales imposées dans cet ordre (le modèle ne choisit plus que jours, horaires et vitesses).
+    arcs_interdits : trajets (i, j) exclus en plus de ARCS_INTERDITS (mode crise).
+    attrait, score_min : note touristique de chaque port (1 à 5) et score minimal Σ note·durée d'escale (points·h)."""
     pE = EUA[scen] if eua is None else eua
+    if ordre:
+        ports, N = list(ordre), len(ordre)
     quai_elec = scen == "S3"
     K = range(len(VS))
     P, V = (list(ports), [O] + list(ports)) if ports else (globals()["P"], globals()["V"])
@@ -137,15 +143,23 @@ def resoudre(scen="S1", eps=None, N=5, eua=None, imposer=(), interdire=(), tl=30
         else:                                                                    # C5 : enchaînement (élimine les sous-tours)
             m += t[j] >= dep_i + g[i, j] - M * (1 - x[i, j])
             m += t[j] <= dep_i + g[i, j] + M * (1 - x[i, j])
-    for e in ARCS_INTERDITS:                                                     # C9
+    for e in set(ARCS_INTERDITS) | set(arcs_interdits):                          # C9 (+ mode crise)
         if e in x:
             m += x[e] == 0
+    if ordre:                                                                    # tournée imposée
+        seq = [O] + list(ordre) + [O]
+        for e in zip(seq[:-1], seq[1:]):
+            m += x[e] == 1
     for p in imposer:
         m += z[p] == 1
     for p in interdire:
         m += z[p] == 0
     if eps is not None:
         m += pulp.lpSum(s[p] for p in P) >= eps                                 # ε-contrainte sur f2
+    if attrait and score_min is not None:                                        # attrait touristique garanti
+        m += pulp.lpSum(attrait.get(p, 3) * s[p] for p in P) >= score_min
+    if quai_max is not None:                                                     # test : temps à quai total plafonné
+        m += pulp.lpSum(s[p] for p in P) <= quai_max
 
     prop = {e: pulp.lpSum(b * dist[e] * VS[k] ** 2 * y[e[0], e[1], k] for k in K) for e in arcs}  # b v³ · d/v
     # S3 : branchement à quai dans les ports UE accostés à quai (FuelEU ne vise pas le mouillage, ex. Ajaccio)

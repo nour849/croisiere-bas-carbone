@@ -155,6 +155,38 @@ def charger_depuis_neo4j(session):
           "Ibiza possible les", [j for j, ok in zip(ibiza.jour, ibiza.possible) if ok], "août")
 
 
+Q_ECRIRE_METEO = """
+// Météo en direct : la prévision Open-Meteo remplace la houle d'août 2026 dans les nœuds WeatherZone
+UNWIND $zones AS z
+MATCH (w:WeatherZone {id: z.id})
+SET w.hs_max_aout_m = coalesce(w.hs_max_aout_m, w.hs_max_m),
+    w.hs_max_m = z.hs, w.source_houle = z.source, w.maj_houle = z.maj
+RETURN count(w) AS n
+"""
+
+Q_RETABLIR_METEO = """
+// Retour aux données du projet (août 2026)
+MATCH (w:WeatherZone) WHERE w.hs_max_aout_m IS NOT NULL
+SET w.hs_max_m = w.hs_max_aout_m, w.source_houle = 'CSV août 2026'
+RETURN count(w) AS n
+"""
+
+
+def ecrire_meteo(session, hs_par_zone, maj, source="Open-Meteo Marine, prévision 7 jours"):
+    """Écrit la houle (m) dans les nœuds WeatherZone ; renvoie le nombre de zones mises à jour."""
+    zones = [dict(id=z, hs=float(h), maj=maj, source=source) for z, h in hs_par_zone.items()]
+    return session.run(Q_ECRIRE_METEO, zones=zones).single()["n"]
+
+
+def retablir_meteo(session):
+    return session.run(Q_RETABLIR_METEO).single()["n"]
+
+
+def trajets_houle(session, seuil):
+    """Q3 relancée avec le seuil choisi : trajets à exclure, lus dans le graphe."""
+    return {(r["de"], r["vers"]) for r in session.run(Q3_TRAJETS_HOULE, hs_max=float(seuil))}
+
+
 def ecrire_route(session, r, nom):
     trajets = [dict(id=f"{l.i}-{l.j}", ordre=k + 1, vitesse=float(l.v)) for k, l in enumerate(r["legs"].itertuples())]
     props = dict(name=nom, scenario=r["scen"], prix_carbone_eur_t=float(r["eua"]),
